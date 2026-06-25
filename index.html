@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompt Hack Lab - Free AI Prompts</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            500: '#22c55e', // Emerald theme
+                            600: '#16a34a',
+                            900: '#14532d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons for clean UI -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans">
+
+    <!-- NAVIGATION BAR -->
+    <header class="border-b border-slate-800 bg-slate-900/50 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-2 cursor-pointer" onclick="navigateTo('home')">
+                <i data-lucide="terminal" class="w-6 h-6 text-emerald-500"></i>
+                <span class="font-bold text-xl tracking-wider text-white">PROMPT<span class="text-emerald-500">HACK</span>LAB</span>
+            </div>
+            <nav class="flex space-x-6 items-center">
+                <button onclick="navigateTo('home')" class="hover:text-emerald-400 transition text-sm font-medium">Browse Prompts</button>
+                <button onclick="openUploadModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Upload Prompt
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section id="hero-section" class="py-12 bg-gradient-to-b from-slate-900 to-slate-950 border-b border-slate-900">
+        <div class="max-w-4xl mx-auto text-center px-4">
+            <span class="text-emerald-500 font-semibold tracking-wider text-xs uppercase px-3 py-1 bg-emerald-500/10 rounded-full border border-emerald-500/20">100% Free Resources</span>
+            <h1 class="text-4xl md:text-5xl font-extrabold text-white mt-4 tracking-tight leading-none">
+                Hack Your AI Productivity
+            </h1>
+            <p class="text-slate-400 mt-4 text-lg max-w-xl mx-auto">
+                Discover, copy, and download optimized prompts for ChatGPT, Midjourney, Claude, and more.
+            </p>
+        </div>
+    </section>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- VIEW 1: HOME PAGE (PROMPT GRID) -->
+        <div id="home-view" class="space-y-8">
+            <!-- Filter & Search Controls -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900/40 p-4 rounded-xl border border-slate-800">
+                <div class="relative flex-grow max-w-md">
+                    <i data-lucide="search" class="absolute left-3 top-3 w-5 h-5 text-slate-500"></i>
+                    <input type="text" id="search-input" oninput="filterPrompts()" placeholder="Search prompts..." class="w-full bg-slate-950 border border-slate-800 rounded-lg pl-10 pr-4 py-2 text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div class="flex gap-2" id="category-filters">
+                    <button onclick="setCategory('All')" class="category-btn px-4 py-2 rounded-lg text-sm font-medium bg-emerald-600 text-white">All</button>
+                    <button onclick="setCategory('ChatGPT')" class="category-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">ChatGPT</button>
+                    <button onclick="setCategory('Midjourney')" class="category-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">Midjourney</button>
+                    <button onclick="setCategory('Claude')" class="category-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">Claude</button>
+                </div>
+            </div>
+
+            <!-- Prompts Grid -->
+            <div id="prompt-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Dynamic cards will be injected here via JavaScript -->
+            </div>
+        </div>
+
+        <!-- VIEW 2: INTERMEDIARY REDIRECT PAGE (DOWNLOAD TARGET) -->
+        <div id="download-view" class="hidden max-w-2xl mx-auto">
+            <button onclick="navigateTo('home')" class="flex items-center gap-2 text-slate-400 hover:text-white transition mb-6 text-sm">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to library
+            </button>
+            
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center space-y-6">
+                <div class="w-16 h-16 bg-emerald-500/10 text-emerald-500 rounded-full flex items-center justify-center mx-auto border border-emerald-500/20">
+                    <i data-lucide="file-down" class="w-8 h-8"></i>
+                </div>
+                
+                <div>
+                    <span id="download-category" class="text-xs uppercase font-bold tracking-wider text-emerald-500 bg-emerald-500/10 px-2.5 py-1 rounded-md"></span>
+                    <h2 id="download-title" class="text-2xl md:text-3xl font-extrabold text-white mt-4"></h2>
+                    <p id="download-desc" class="text-slate-400 mt-2 text-sm"></p>
+                </div>
+
+                <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 text-left">
+                    <span class="text-xs text-slate-500 uppercase font-semibold block mb-2">Prompt Preview</span>
+                    <pre id="download-preview" class="text-xs text-slate-300 whitespace-pre-wrap break-all bg-slate-900 p-3 rounded border border-slate-800 font-mono select-all"></pre>
+                </div>
+
+                <!-- 2nd Step Download Action -->
+                <div class="pt-4">
+                    <button id="final-download-btn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 px-6 rounded-xl transition flex items-center justify-center gap-2 text-base shadow-lg shadow-emerald-900/20">
+                        <i data-lucide="download" class="w-5 h-5"></i> Start Download Now
+                    </button>
+                    <p class="text-xs text-slate-500 mt-2">Format: Plain text file (.txt)</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- UPLOAD MODAL (ADMIN CONTROL PANEL) -->
+    <div id="upload-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl max-w-lg w-full p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i data-lucide="plus-circle" class="text-emerald-500"></i> Add New AI Prompt
+                </h3>
+                <button onclick="closeUploadModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            
+            <form id="upload-form" onsubmit="handleUpload(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs uppercase tracking-wider text-slate-400 font-bold mb-1">Prompt Title</label>
+                    <input type="text" id="form-title" required placeholder="e.g. SEO Blog Post Generator" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-slate-400 font-bold mb-1">Category</label>
+                        <select id="form-category" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="ChatGPT">ChatGPT</option>
+                            <option value="Midjourney">Midjourney</option>
+                            <option value="Claude">Claude</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-slate-400 font-bold mb-1">Estimated Read Time</label>
+                        <input type="text" id="form-info" placeholder="e.g. 2 min read" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs uppercase tracking-wider text-slate-400 font-bold mb-1">Short Description</label>
+                    <input type="text" id="form-desc" required placeholder="Describe what this prompt achieves..." class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs uppercase tracking-wider text-slate-400 font-bold mb-1">The Actual Prompt Content</label>
+                    <textarea id="form-content" rows="4" required placeholder="Paste the complete text content of the prompt here..." class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeUploadModal()" class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">Save Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-slate-900 bg-slate-950 py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center text-slate-500 text-sm space-y-2">
+            <p>&copy; 2026 Prompt Hack Lab. All rights reserved.</p>
+            <p class="text-xs">Power up your workflow with open-source artificial intelligence instructions.</p>
+        </div>
+    </footer>
+
+    <!-- LOGIC SYSTEM -->
+    <script>
+        // Seed database for initial load
+        const defaultPrompts = [
+            {
+                id: 1,
+                title: "Ultimate Copywriting Framework",
+                category: "ChatGPT",
+                description: "Applies high-impact structures to turn basic text drafts into converting landing pages.",
+                info: "2 min read",
+                content: "System Prompt: Act as an expert conversion copywriter.\nAnalyze the following product details and draft a high-converting landing page using the AIDA framework (Attention, Interest, Desire, Action)."
+            },
+            {
+                id: 2,
+                title: "Cinematic Sci-Fi Environment Generator",
+                category: "Midjourney",
+                description: "Generates high-fidelity futuristic environment concepts with accurate parameters.",
+                info: "Photo style",
+                content: "photorealistic cyberpunk street, neon lighting, cinematic composition, volumetric fog, Unreal Engine 5 render, 8k resolution, aspect ratio 16:9 --ar 16:9 --v 6.0"
+            },
+            {
+                id: 3,
+                title: "Advanced Code Debugging Assistant",
+                category: "Claude",
+                description: "Deeply analyzes modern javascript frameworks and maps structural optimizations.",
+                info: "Tech support",
+                content: "Explain step-by-step why the following system component may suffer from state race conditions. Provide recommendations on rewriting with structured error boundaries."
+            }
+        ];
+
+        let prompts = JSON.parse(localStorage.getItem('phl_prompts')) || defaultPrompts;
+        let selectedCategory = 'All';
+
+        // Initialize App
+        function init() {
+            renderPrompts();
+            lucide.createIcons();
+        }
+
+        // Render Cards to Grid
+        function renderPrompts() {
+            const grid = document.getElementById('prompt-grid');
+            const searchVal = document.getElementById('search-input').value.toLowerCase();
+            grid.innerHTML = '';
+
+            const filtered = prompts.filter(p => {
+                const matchesCat = (selectedCategory === 'All' || p.category === selectedCategory);
+                const matchesSearch = (p.title.toLowerCase().includes(searchVal) || p.description.toLowerCase().includes(searchVal));
+                return matchesCat && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12 text-slate-500">
+                        <i data-lucide="inbox" class="w-12 h-12 mx-auto text-slate-700 mb-2"></i>
+                        No prompts matching your search filters.
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            filtered.forEach(p => {
+                const card = document.createElement('div');
+                card.className = "bg-slate-900 border border-slate-800 rounded-xl p-6 hover:border-emerald-500/50 transition flex flex-col justify-between group";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-xs font-bold text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-md uppercase tracking-wide border border-emerald-500/10">${p.category}</span>
+                            <span class="text-xs text-slate-500 flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3"></i> ${p.info || 'Free'}</span>
+                        </div>
+                        <h3 class="font-bold text-lg text-white group-hover:text-emerald-400 transition mb-2">${p.title}</h3>
+                        <p class="text-slate-400 text-sm mb-6 line-clamp-2">${p.description}</p>
+                    </div>
+                    <div>
+                        <button onclick="navigateTo('download', ${p.id})" class="w-full bg-slate-800 hover:bg-emerald-600 hover:text-white text-slate-200 text-sm font-semibold py-2 px-4 rounded-lg transition flex items-center justify-center gap-2">
+                            <i data-lucide="download" class="w-4 h-4"></i> Get Prompt
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        // Simulates dynamic pages by changing views
+        function navigateTo(page, promptId = null) {
+            const homeView = document.getElementById('home-view');
+            const downloadView = document.getElementById('download-view');
+            const heroSec = document.getElementById('hero-section');
+
+            if (page === 'home') {
+                homeView.classList.remove('hidden');
+                heroSec.classList.remove('hidden');
+                downloadView.classList.add('hidden');
+                window.scrollTo(0, 0);
+            } else if (page === 'download' && promptId) {
+                const prompt = prompts.find(p => p.id === promptId);
+                if (!prompt) return;
+
+                // Load Data dynamically onto the intermediary page view
+                document.getElementById('download-category').innerText = prompt.category;
+                document.getElementById('download-title').innerText = prompt.title;
+                document.getElementById('download-desc').innerText = prompt.description;
+                document.getElementById('download-preview').innerText = prompt.content;
+
+                // Re-bind the 2nd click dynamic download file action
+                const dwnBtn = document.getElementById('final-download-btn');
+                const cleanBtn = dwnBtn.cloneNode(true);
+                dwnBtn.parentNode.replaceChild(cleanBtn, dwnBtn);
+
+                cleanBtn.addEventListener('click', () => {
+                    executePromptDownload(prompt.title, prompt.content);
+                });
+
+                homeView.classList.add('hidden');
+                heroSec.classList.add('hidden');
+                downloadView.classList.remove('hidden');
+                window.scrollTo(0, 0);
+            }
+        }
+
+        // Second click trigger: Generates a plain text file directly in browser
+        function executePromptDownload(filename, textContent) {
+            const blob = new Blob([textContent], { type: 'text/plain;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `${filename.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.txt`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Filtering Mechanisms
+        function setCategory(cat) {
+            selectedCategory = cat;
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                if(btn.innerText === cat) {
+                    btn.className = "category-btn px-4 py-2 rounded-lg text-sm font-medium bg-emerald-600 text-white";
+                } else {
+                    btn.className = "category-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700";
+                }
+            });
+            renderPrompts();
+        }
+
+        function filterPrompts() {
+            renderPrompts();
+        }
+
+        // Modal Controls
+        function openUploadModal() {
+            document.getElementById('upload-modal').classList.remove('hidden');
+        }
+
+        function closeUploadModal() {
+            document.getElementById('upload-modal').classList.add('hidden');
+            document.getElementById('upload-form').reset();
+        }
+
+        // Upload Action
+        function handleUpload(event) {
+            event.preventDefault();
+            const title = document.getElementById('form-title').value;
+            const category = document.getElementById('form-category').value;
+            const info = document.getElementById('form-info').value || 'Free';
+            const description = document.getElementById('form-desc').value;
+            const content = document.getElementById('form-content').value;
+
+            const newPrompt = {
+                id: Date.now(), // Unique Timestamp ID
+                title,
+                category,
+                description,
+                info,
+                content
+            };
+
+            prompts.unshift(newPrompt); // Add to beginning of database
+            localStorage.setItem('phl_prompts', JSON.stringify(prompts)); // Persist locally
+            
+            closeUploadModal();
+            renderPrompts();
+        }
+
+        // Run Setup on page load
+        window.onload = init;
+    </script>
+</body>
+</html>
